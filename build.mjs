@@ -5,7 +5,7 @@ import { cpSync, rmSync, mkdirSync } from 'node:fs';
 const watch = process.argv.includes('--watch');
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www');
-for (const f of ['index.html', 'style.css', 'manifest.json', 'icon.svg', 'sw.js']) cpSync(`src/${f}`, `www/${f}`);
+for (const f of ['index.html', 'style.css', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'sw.js']) cpSync(`src/${f}`, `www/${f}`);
 
 const opts = {
   entryPoints: ['src/main.js'],

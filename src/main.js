@@ -429,6 +429,18 @@ async function start() {
     if (!confirm('Sair desta conta neste aparelho?')) return;
     await store.logout();
   };
+  // botão "Instalar" (Edge/Chrome no computador)
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install-btn').hidden = false; });
+  window.addEventListener('appinstalled', () => { $('install-btn').hidden = true; });
+  $('install-btn').onclick = async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    await installEvt.userChoice;
+    installEvt = null;
+    $('install-btn').hidden = true;
+  };
+
   $('notif-btn').onclick = async () => { await notify.requestPermission(); updateNotifBtn(); };
 
   $('prev').onclick = () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderCalendar(); };
