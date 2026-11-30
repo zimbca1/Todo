@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tarefas</string>
+    <string name="title_activity_main">Tarefas</string>
+    <string name="package_name">app.tarefas.zimbca</string>
+    <string name="custom_url_scheme">app.tarefas.zimbca</string>
+</resources>

@@ -1,0 +1,33 @@
+{
+  "name": "tarefas",
+  "version": "1.0.0",
+  "description": "App de tarefas com calendário, subtarefas, repetição e lembretes",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch & npx --yes http-server www -p 8000 -c-1",
+    "android": "npm run build && npx cap sync android",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-tarefas"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zimbca1/Todo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zimbca1/Todo/issues"
+  },
+  "homepage": "https://github.com/zimbca1/Todo#readme",
+  "dependencies": {
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/local-notifications": "^7.0.7",
+    "firebase": "^11.10.0",
+    "@capacitor/android": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "esbuild": "^0.28.2",
+    "firebase-tools": "^15.37.0"
+  },
+  "private": true,
+  "type": "module"
+}

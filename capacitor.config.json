@@ -1,0 +1,9 @@
+{
+  "appId": "app.tarefas.zimbca",
+  "appName": "Tarefas",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f6f5f1" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_tarefas", "iconColor": "#b5481c" }
+  }
+}

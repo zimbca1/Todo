@@ -40,7 +40,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .app {
   max-width: 980px;
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: 24px 24px 80px;
   display: grid;
   grid-template-columns: 300px 1fr;
   gap: 56px;
@@ -49,7 +49,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 
 /* ---------- calendário ---------- */
 
-.calendar { position: sticky; top: 40px; }
+.calendar { position: sticky; top: 24px; }
 
 .cal-head {
   display: flex;
@@ -145,9 +145,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 
 .day-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
 
-.new-task { display: flex; gap: 8px; margin-bottom: 24px; }
+.new-task { margin-bottom: 24px; }
+.new-row { display: flex; gap: 8px; }
 
-.new-task input {
+.new-row input {
   flex: 1;
   min-width: 0;
   padding: 9px 11px;
@@ -156,9 +157,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   border-radius: 4px;
   outline: none;
 }
-.new-task input:focus { border-color: var(--fg); }
+.new-row input:focus { border-color: var(--fg); }
 
-.new-task button {
+.new-row button {
   padding: 9px 14px;
   background: var(--fg);
   color: var(--bg);
@@ -253,9 +254,8 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline
 /* menu da tarefa */
 .menu {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
+  flex-direction: column;
+  gap: 12px;
   margin: 10px 0 0 27px;
   padding: 10px 12px;
   background: var(--surface);
@@ -263,16 +263,127 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline
   border-radius: 4px;
   font-size: 13px;
 }
-.menu label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-.menu input[type="date"] {
+.menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--muted); }
+.menu-row .spacer { flex: 1; }
+.menu .danger { color: var(--accent); }
+.menu .danger:hover { text-decoration: underline; }
+
+/* ---------- opções (horário, repetir, atraso) ---------- */
+
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.opt { display: flex; align-items: center; gap: 7px; }
+.opt.check { cursor: pointer; }
+.opt.check input[type="checkbox"] { width: 15px; height: 15px; border-width: 1.2px; border-color: var(--muted); }
+.opt.check input[type="checkbox"]:checked { border-color: var(--fg); background-size: 11px; }
+
+.opts input[type="time"], .opts select, .menu input[type="date"] {
   padding: 4px 6px;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--fg);
+  font-size: 13px;
 }
-.menu .danger { color: var(--accent); margin-left: auto; }
-.menu .danger:hover { text-decoration: underline; }
+
+.wd-pick { display: flex; gap: 3px; }
+.wd-pick button {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.wd-pick button.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+
+.opts.compact { margin-top: 0; }
+
+/* meta da tarefa */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 2px 27px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.meta .late { color: var(--accent); font-weight: 600; }
+.task.is-late > .row .text { color: var(--accent); }
+.cell .mark.late { font-weight: 700; }
+.cell .mark:not(.late):not(.done) { color: var(--muted); }
+.small-btn.on { background: var(--hover); color: var(--fg); }
+
+/* ---------- topo / login / aviso ---------- */
+
+.topbar {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.topbar .link-btn { margin: 0; }
+.topbar #notif-btn { color: var(--accent); margin-right: auto; }
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.login form { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: 14px; }
+.login h1 { margin: 0 0 10px; font: 400 32px/1.2 Georgia, "Times New Roman", serif; }
+.login label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+.login input {
+  padding: 10px 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 15px;
+  color: var(--fg);
+  outline: none;
+}
+.login input:focus { border-color: var(--fg); }
+.login button[type="submit"] {
+  margin-top: 4px;
+  padding: 10px;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 4px;
+}
+.login button[disabled] { opacity: .6; }
+.login .link-btn { align-self: flex-start; margin: 0; }
+.login-error { margin: 0; color: var(--accent); font-size: 13px; }
+.login-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 11px 16px;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+[hidden] { display: none !important; }
 
 /* ---------- mobile ---------- */
 
@@ -280,8 +391,9 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline
   .app {
     grid-template-columns: 1fr;
     gap: 32px;
-    padding: 20px 16px 60px;
+    padding: 16px 16px 60px;
   }
+  .topbar { padding: 12px 16px 0; padding-top: max(12px, env(safe-area-inset-top)); }
   .calendar { position: static; }
   .cell { aspect-ratio: auto; height: 46px; }
   .day-head h2 { font-size: 22px; }

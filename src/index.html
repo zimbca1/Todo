@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tarefas</title>
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1b19" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- login -->
+  <section class="login" id="login" hidden>
+    <form id="login-form" autocomplete="on">
+      <h1>Tarefas</h1>
+      <label>Usuário
+        <input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label>Senha
+        <input id="login-pass" name="password" type="password" autocomplete="current-password">
+      </label>
+      <p class="login-error" id="login-error" hidden></p>
+      <button type="submit" id="login-submit">Entrar</button>
+      <button type="button" class="link-btn" id="login-toggle">Criar conta</button>
+      <p class="login-note" id="login-note" hidden>Sincronização não configurada: os dados ficam só neste aparelho.</p>
+    </form>
+  </section>
+
+  <!-- app -->
+  <div id="app" hidden>
+    <div class="topbar">
+      <button class="link-btn" id="notif-btn" hidden>Ativar notificações</button>
+      <span class="user" id="user-name"></span>
+      <button class="link-btn" id="logout">Sair</button>
+    </div>
+
+    <main class="app">
+      <section class="calendar" aria-label="Calendário">
+        <header class="cal-head">
+          <button class="icon-btn" id="prev" aria-label="Mês anterior">&lsaquo;</button>
+          <h1 id="month-label"></h1>
+          <button class="icon-btn" id="next" aria-label="Próximo mês">&rsaquo;</button>
+        </header>
+        <div class="weekdays">
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+        </div>
+        <div class="grid" id="grid"></div>
+        <button class="link-btn" id="today-btn">Ir para hoje</button>
+      </section>
+
+      <section class="day" aria-label="Tarefas do dia">
+        <header class="day-head">
+          <h2 id="day-label"></h2>
+          <span class="day-count" id="day-count"></span>
+        </header>
+
+        <form id="new-task" class="new-task" autocomplete="off">
+          <div class="new-row">
+            <input id="new-task-input" type="text" placeholder="Nova tarefa…" aria-label="Nova tarefa">
+            <button type="submit">Adicionar</button>
+          </div>
+          <div id="new-opts"></div>
+        </form>
+
+        <ul class="tasks" id="tasks"></ul>
+        <p class="empty" id="empty">Nada marcado para este dia.</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
