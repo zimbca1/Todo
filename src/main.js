@@ -68,25 +68,20 @@ function addTask(title) {
   renderNewOpts();
 }
 
+// Concluir a tarefa não mexe nas subtarefas: cada uma mantém o próprio check.
 function setDone(t, date, value) {
   if (value) t.done[date] = true; else delete t.done[date];
-  if (t.subtasks.length) {
-    t.subDone[date] = value ? Object.fromEntries(t.subtasks.map(s => [s.id, true])) : {};
-  }
   save(t);
 }
 
 function toggleSub(t, date, s) {
   const m = t.subDone[date] || (t.subDone[date] = {});
   if (m[s.id]) delete m[s.id]; else m[s.id] = true;
-  const all = t.subtasks.every(x => m[x.id]);
-  if (all) t.done[date] = true; else delete t.done[date];
   save(t);
 }
 
 function addSub(t, date, text) {
   t.subtasks.push({ id: uid(), text });
-  delete t.done[date];
   refocus = `[data-add="${t.id}|${date}"]`;
   save(t);
 }

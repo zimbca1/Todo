@@ -3,7 +3,7 @@
 App leve de tarefas com calendário, subtarefas, repetição, lembretes e sincronização entre celular e computador.
 
 - **Calendário**: cada dia mostra quantas tarefas faltam. Em laranja e negrito quando tem algo atrasado; ✓ quando está tudo feito.
-- **Subtarefas** marcáveis. Marcar todas conclui a tarefa; marcar a tarefa conclui todas as subtarefas.
+- **Subtarefas** marcáveis, cada uma com o próprio check. Concluir a tarefa não altera as subtarefas.
 - **Horário**: o celular avisa 15 minutos antes e na hora, mesmo com o app fechado. No navegador o aviso só aparece com a página aberta.
 - **Repetir**: todo dia, toda semana (escolhendo os dias) ou todo mês. Cada dia tem os próprios checks.
 - **Atrasadas**: por padrão ficam em destaque no próprio dia. Com "Se atrasar, passar para o dia seguinte" marcado, a tarefa sai do dia original e aparece hoje, até você concluir.
