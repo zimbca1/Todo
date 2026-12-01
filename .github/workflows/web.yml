@@ -33,7 +33,7 @@ jobs:
       - name: Conferir se o site responde
         run: |
           sleep 20
-          for f in "" main.js manifest.json; do
+          for f in "" manifest.json sw.js; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "https://zimbca1.github.io/Todo/$f")
             echo "/$f -> $code"; [ "$code" = 200 ] || exit 1
           done
