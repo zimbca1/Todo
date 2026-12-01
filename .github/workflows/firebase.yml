@@ -27,3 +27,10 @@ jobs:
           echo "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx firebase deploy --only hosting --project todo-db-feb29 --non-interactive
+      - name: Conferir se o site responde
+        run: |
+          for f in "" main.js manifest.json; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://todo-db-feb29.web.app/$f")
+            echo "/$f -> $code"; [ "$code" = 200 ] || exit 1
+          done
+          curl -s https://todo-db-feb29.web.app/ | grep -q '<title>Tarefas</title>'
