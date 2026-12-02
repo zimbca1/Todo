@@ -19,10 +19,24 @@ export function addDays(k, n) {
 
 export const todayKey = () => toKey(new Date());
 
-export const REPEAT_LABEL = { daily: 'todo dia', weekly: 'semanal', monthly: 'mensal' };
+export const REPEAT_LABEL = {
+  daily: 'todo dia', weekdays: 'dias úteis', weekly: 'semanal', biweekly: 'a cada 2 semanas', monthly: 'mensal',
+};
+
+// "Dia" das tarefas sem data (lista "Sem data").
+export const NODATE = 'sem-data';
+
+// número da semana (domingo a sábado) contado de uma data fixa
+function weekIndex(k) {
+  const d = fromKey(k);
+  const utc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+  return Math.floor((utc - d.getDay() + 4) / 7); // 4: 01/01/1970 foi quinta
+}
 
 // A tarefa acontece no dia `key`?
 export function occursOn(t, key) {
+  if (!t.date) return key === NODATE;
+  if (key === NODATE) return false;
   if (key < t.date) return false;
   if (t.skip && t.skip[key]) return false;
   const r = t.repeat || { type: 'none' };
@@ -30,9 +44,11 @@ export function occursOn(t, key) {
   if (r.until && key > r.until) return false;
   if (r.type === 'daily') return true;
   const d = fromKey(key);
-  if (r.type === 'weekly') {
+  if (r.type === 'weekdays') return d.getDay() >= 1 && d.getDay() <= 5;
+  if (r.type === 'weekly' || r.type === 'biweekly') {
     const days = r.days && r.days.length ? r.days : [fromKey(t.date).getDay()];
-    return days.includes(d.getDay());
+    if (!days.includes(d.getDay())) return false;
+    return r.type === 'weekly' || (weekIndex(key) - weekIndex(t.date)) % 2 === 0;
   }
   if (r.type === 'monthly') {
     const startDay = fromKey(t.date).getDate();
@@ -44,6 +60,7 @@ export function occursOn(t, key) {
 
 // Última ocorrência antes do dia `key` (procura até 1 ano para trás).
 export function prevOccurrence(t, key) {
+  if (!t.date) return null;
   if (!t.repeat || t.repeat.type === 'none') return t.date < key ? t.date : null;
   let k = addDays(key, -1);
   for (let i = 0; i < 366 && k >= t.date; i++, k = addDays(k, -1)) {
@@ -112,6 +129,15 @@ export function isOverdue(item, now = new Date()) {
     return item.task.time < hm;
   }
   return false;
+}
+
+// Próxima ocorrência a partir de `from` (para a busca levar ao dia certo).
+export function nextOccurrence(t, from = todayKey()) {
+  if (!t.date) return NODATE;
+  if (!t.repeat || t.repeat.type === 'none') return t.date;
+  let k = from < t.date ? t.date : from;
+  for (let i = 0; i < 400; i++, k = addDays(k, 1)) if (occursOn(t, k)) return k;
+  return prevOccurrence(t, from) || t.date;
 }
 
 // Ocorrências com horário nos próximos `days` dias (para agendar notificações).

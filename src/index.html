@@ -32,11 +32,36 @@
   <!-- app -->
   <div id="app" hidden>
     <div class="topbar">
+      <label class="search" title="Buscar (/)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="search" type="search" aria-label="Buscar tarefas" autocomplete="off">
+      </label>
       <button class="link-btn" id="notif-btn" hidden>Ativar notificações</button>
       <button class="link-btn" id="install-btn" hidden>Instalar app</button>
-      <span class="user" id="user-name"></span>
+      <button class="link-btn user" id="user-name" title="Conta e configurações"></button>
       <button class="link-btn" id="logout">Sair</button>
     </div>
+
+    <form class="account" id="account" hidden autocomplete="off">
+      <section>
+        <h3>Resumo da manhã</h3>
+        <p class="hint">Uma notificação com as tarefas do dia (neste aparelho).</p>
+        <div class="account-row">
+          <label class="opt check"><input type="checkbox" id="morning-on"> Ativado</label>
+          <label class="opt">às <input type="time" id="morning-time"></label>
+        </div>
+      </section>
+      <section>
+        <h3>Trocar senha</h3>
+        <div class="account-row">
+          <label class="field">Senha atual <input type="password" id="pass-old" autocomplete="current-password"></label>
+          <label class="field">Nova senha <input type="password" id="pass-new" autocomplete="new-password"></label>
+          <button type="submit" class="dark-btn" id="pass-save">Trocar senha</button>
+        </div>
+        <p class="account-msg" id="pass-msg" hidden></p>
+      </section>
+      <button type="button" class="link-btn" id="account-close">Fechar</button>
+    </form>
 
     <main class="app">
       <section class="calendar" aria-label="Calendário">
@@ -49,7 +74,11 @@
           <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
         </div>
         <div class="grid" id="grid"></div>
-        <button class="link-btn" id="today-btn">Ir para hoje</button>
+        <div class="cal-links">
+          <button class="link-btn" id="today-btn">Ir para hoje</button>
+          <button class="link-btn" id="nodate-btn">Sem data</button>
+        </div>
+        <p class="shortcuts">Atalhos: <kbd>N</kbd> nova tarefa · <kbd>T</kbd> hoje · <kbd>←</kbd><kbd>→</kbd> dias · <kbd>/</kbd> buscar · <kbd>S</kbd> sem data</p>
       </section>
 
       <section class="day" aria-label="Tarefas do dia">
@@ -67,6 +96,7 @@
         </form>
 
         <ul class="tasks" id="tasks"></ul>
+        <ul class="results" id="results" hidden></ul>
         <p class="empty" id="empty">Nada marcado para este dia.</p>
       </section>
     </main>

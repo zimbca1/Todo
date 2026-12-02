@@ -71,6 +71,18 @@ async function firebaseStore(config) {
       if (unsub) { unsub(); unsub = null; }
       await A.signOut(auth);
     },
+    async changePassword(oldPass, newPass) {
+      const u = auth.currentUser;
+      try {
+        await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, toPass(oldPass)));
+      } catch (e) {
+        const c = e && e.code || '';
+        if (c.includes('invalid-credential') || c.includes('wrong-password')) throw new Error('Senha atual incorreta.');
+        throw new Error(errMsg(e));
+      }
+      try { await A.updatePassword(u, toPass(newPass)); }
+      catch (e) { throw new Error(errMsg(e)); }
+    },
     subscribe(cb) {
       if (unsub) unsub();
       unsub = F.onSnapshot(col(), snap => cb(snap.docs.map(d => d.data())), err => console.error(err));
@@ -117,6 +129,11 @@ function localStore() {
         localStorage.removeItem('tarefas.v1');
       }
       current = user; set('tarefas.session', user); authCb({ name: user });
+    },
+    async changePassword(oldPass, newPass) {
+      const users = get('tarefas.users', {});
+      if (users[current] !== oldPass) throw new Error('Senha atual incorreta.');
+      users[current] = newPass; set('tarefas.users', users);
     },
     async logout() {
       current = null; dataCb = null; localStorage.removeItem('tarefas.session'); authCb(null);

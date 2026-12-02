@@ -4,11 +4,18 @@ App leve de tarefas com calendário, subtarefas, repetição, lembretes e sincro
 
 - **Calendário**: cada dia mostra quantas tarefas faltam. Em laranja e negrito quando tem algo atrasado; ✓ quando está tudo feito.
 - **Subtarefas** marcáveis, cada uma com o próprio check. Concluir a tarefa não altera as subtarefas.
-- **Horário**: o celular avisa 15 minutos antes e na hora, mesmo com o app fechado. No navegador o aviso só aparece com a página aberta.
-- **Repetir**: todo dia, toda semana (escolhendo os dias) ou todo mês. Cada dia tem os próprios checks.
-- **Atrasadas**: por padrão ficam em destaque no próprio dia. Com "Se atrasar, passar para o dia seguinte" marcado: se a tarefa não foi concluída, ela vai para hoje com todas as subtarefas; se foi concluída mas ainda tem subtarefas abertas, vão só as subtarefas pendentes. O que vem para hoje não fica em vermelho, só mostra de que dia veio.
-- **Login**: usuário e senha sem regras (até senha de 1 caractere). Fica salvo no aparelho: não precisa entrar de novo.
-- Em `···` dá para mudar horário e repetição, mover de dia ou excluir (em tarefas repetidas: só aquele dia ou todas).
+- **Reordenar**: arraste pelo ícone de pontinhos (tarefas e subtarefas). Tarefas novas com horário entram na posição do horário.
+- **Importante**: fica no topo do dia, com um "!" laranja.
+- **Notas**: texto livre em cada tarefa (links ficam clicáveis). Fica no menu `···`.
+- **Horário**: avisa na hora e, se quiser, antes (5, 15, 30 min ou 1 h; padrão 15 min). No celular toca mesmo com o app fechado; no navegador, só com a página aberta.
+- **Resumo da manhã**: uma notificação com as tarefas do dia, no horário que você escolher (clique no seu nome no topo). Vale por aparelho.
+- **Repetir**: todo dia, dias úteis, toda semana, a cada 2 semanas ou todo mês, com data final opcional ("Até"). Cada dia tem os próprios checks.
+- **Atrasadas**: por padrão ficam em destaque no próprio dia. Com "Se atrasar, passar para o dia seguinte": se a tarefa não foi concluída, ela vai para hoje com todas as subtarefas; se foi concluída mas tem subtarefas abertas, vão só as pendentes.
+- **Sem data**: lista para ideias e pendências sem dia. No menu `···` dá para dar uma data depois (ou tirar a data de uma tarefa).
+- **Duplicar**: copia a tarefa, com as subtarefas desmarcadas, para outro dia.
+- **Busca**: no topo; procura no título, nas subtarefas e nas notas, sem diferenciar acentos.
+- **Atalhos (computador)**: `N` nova tarefa, `T` hoje, `←` `→` dia anterior/seguinte, `/` buscar, `S` sem data, `Esc` fechar.
+- **Conta**: login sem regras de senha, salvo no aparelho. Clique no seu nome para trocar a senha.
 
 ## Configuração (uma vez só)
 

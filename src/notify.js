@@ -4,11 +4,45 @@
 
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { upcoming } from './recur.js';
+import { upcoming, itemsFor, itemDone, addDays, toKey, fromKey } from './recur.js';
 
 const native = Capacitor.isNativePlatform();
 const MAX = 120;          // quantas notificações deixar agendadas por vez
-const BEFORE_MIN = 15;    // aviso antecipado (minutos antes do horário)
+const DEFAULT_BEFORE = 15; // aviso antecipado padrão (minutos antes do horário)
+
+// Resumo da manhã: configuração deste aparelho.
+const MORNING_KEY = 'tarefas.morning';
+export function getMorning() {
+  try { return { enabled: true, time: '08:00', ...JSON.parse(localStorage.getItem(MORNING_KEY)) }; }
+  catch { return { enabled: true, time: '08:00' }; }
+}
+export function setMorning(cfg) {
+  try { localStorage.setItem(MORNING_KEY, JSON.stringify(cfg)); } catch {}
+  schedule(latest);
+}
+
+function morningAlerts(tasks, days, now) {
+  const cfg = getMorning();
+  if (!cfg.enabled || !cfg.time) return [];
+  const [h, m] = cfg.time.split(':').map(Number);
+  const out = [];
+  for (let i = -1; i < days; i++) {
+    const key = addDays(toKey(now), i);
+    const items = itemsFor(tasks, key, key).filter(it => !itemDone(it));
+    if (!items.length) continue;
+    const at = fromKey(key);
+    at.setHours(h, m, 0, 0);
+    const lines = items
+      .sort((a, b) => (b.task.priority ? 1 : 0) - (a.task.priority ? 1 : 0) || (a.task.time || '99').localeCompare(b.task.time || '99'))
+      .map(it => '• ' + (it.task.time ? it.task.time + ' ' : '') + it.task.title + (it.task.priority ? ' !' : ''));
+    out.push({
+      task: { id: 'resumo' }, date: key, at, kind: 'manha',
+      title: items.length === 1 ? 'Hoje: 1 tarefa' : `Hoje: ${items.length} tarefas`,
+      text: lines.slice(0, 8).join('\n') + (lines.length > 8 ? `\n+ ${lines.length - 8}` : ''),
+    });
+  }
+  return out;
+}
 
 function hash(s) {
   let h = 0;
@@ -21,18 +55,24 @@ function body(task) {
   return task.subtasks.map(s => '• ' + s.text).join('\n');
 }
 
-// Para cada ocorrência com horário: um aviso 15 min antes e outro na hora.
+const beforeText = min => (min >= 60 ? `${min / 60} h` : `${min} min`);
+
+// Para cada ocorrência com horário: um aviso antes (se a tarefa quiser) e outro na hora.
+// Mais o resumo da manhã.
 function alerts(tasks, days, now) {
   const out = [];
-  for (const o of upcoming(tasks, days, new Date(now.getTime() - BEFORE_MIN * 60000 - 3 * 60000))) {
-    const early = new Date(o.at.getTime() - BEFORE_MIN * 60000);
-    out.push({
-      ...o, at: early, kind: 'antes',
-      title: `Em ${BEFORE_MIN} min: ${o.task.title}`,
-      text: `Às ${o.task.time}`,
-    });
+  for (const o of upcoming(tasks, days, new Date(now.getTime() - 63 * 60000))) {
+    const before = o.task.before ?? DEFAULT_BEFORE;
+    if (before > 0) {
+      out.push({
+        ...o, at: new Date(o.at.getTime() - before * 60000), kind: 'antes',
+        title: `Em ${beforeText(before)}: ${o.task.title}`,
+        text: `Às ${o.task.time}`,
+      });
+    }
     out.push({ ...o, kind: 'hora', title: o.task.title, text: body(o.task) });
   }
+  out.push(...morningAlerts(tasks, Math.min(days, 7), now));
   return out.sort((a, b) => a.at - b.at);
 }
 
@@ -118,7 +158,8 @@ function checkWeb() {
     const key = o.task.id + o.date + o.kind;
     if (sent[key]) continue;
     sent[key] = Date.now();
-    toast(o.kind === 'antes' ? `${o.title} (às ${o.task.time})` : `${o.task.time} · ${o.title}`, o.date);
+    toast(o.kind === 'antes' ? `${o.title} (às ${o.task.time})`
+      : o.kind === 'manha' ? o.title : `${o.task.time} · ${o.title}`, o.date);
     if (permissionState() === 'granted') {
       const opts = { body: o.text, icon: 'icon.svg', tag: key };
       navigator.serviceWorker?.getRegistration()
