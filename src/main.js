@@ -449,6 +449,7 @@ function taskEl(item) {
   const late = isOverdue(item);
   const id = `${t.id}|${date}`;
   const menuOpen = openMenu === id;
+  const collapsed = !!t.collapsed;
 
   const meta = [
     t.time && el('span', {}, t.time),
@@ -474,6 +475,14 @@ function taskEl(item) {
       onkeydown: e => { if (e.key === 'Enter') e.target.blur(); },
     }),
     total ? el('span', { class: 'progress' }, `${nDone}/${total}`) : null,
+    // setinha: esconde/mostra subtarefas e nota
+    (t.subtasks.length || t.notes) ? el('button', {
+      type: 'button', class: 'small-btn fold' + (collapsed ? ' closed' : ''),
+      'aria-label': collapsed ? 'Mostrar subtarefas e nota' : 'Esconder subtarefas e nota',
+      title: collapsed ? 'Mostrar' : 'Esconder',
+      'aria-expanded': String(!collapsed),
+      onclick: () => { t.collapsed = !collapsed; save(t); },
+    }) : null,
     el('button', {
       class: 'small-btn' + (menuOpen ? ' on' : ''), 'aria-label': 'Opções', title: 'Opções',
       'aria-expanded': String(menuOpen),
@@ -580,8 +589,8 @@ function taskEl(item) {
   },
     head,
     meta.length ? el('div', { class: 'meta' }, meta) : null,
-    t.notes && !menuOpen ? notesEl(t.notes) : null,
-    subs, menu);
+    t.notes && !menuOpen && !collapsed ? notesEl(t.notes) : null,
+    collapsed ? null : subs, menu);
 }
 
 function renderNewOpts() {

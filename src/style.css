@@ -571,3 +571,16 @@ kbd {
   .search input { width: 110px; }
   .account { padding: 0 16px; }
 }
+
+/* setinha de esconder/mostrar subtarefas e nota */
+.fold { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; }
+.fold::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .15s;
+}
+.fold.closed::before { transform: translateX(-1px) rotate(-45deg); }
