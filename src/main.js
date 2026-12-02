@@ -528,17 +528,25 @@ function taskEl(item) {
       repeat: { days: [], until: '', ...clone(t.repeat) },
     };
     const dup = el('input', { type: 'date', value: date === NODATE ? '' : date, 'aria-label': 'Dia da cópia' });
+    const notesBox = el('textarea', {
+      rows: 3, value: t.notes || '', 'data-k': 'notes' + id,
+      onchange: e => { t.notes = e.target.value.trim(); save(t); },
+    });
     menu = el('div', { class: 'menu' },
       optionsEditor(o, () => {
         applyOpts(t, o);
         if (t.time) notify.requestPermission();
         save(t);
       }, { compact: true, dated: !!t.date }),
-      el('label', { class: 'opt notes-edit' }, 'Notas',
-        el('textarea', {
-          rows: 3, value: t.notes || '', 'data-k': 'notes' + id,
-          onchange: e => { t.notes = e.target.value.trim(); save(t); },
-        })),
+      el('label', { class: 'opt notes-edit' }, 'Notas', notesBox),
+      el('div', { class: 'menu-row' },
+        el('button', {
+          type: 'button', class: 'dark-btn',
+          // não tira o foco da caixa de notas antes do clique (evita redesenhar a tela no meio)
+          onpointerdown: e => e.preventDefault(),
+          onclick: () => { t.notes = notesBox.value.trim(); openMenu = null; save(t); render(); },
+        }, 'Salvar e fechar'),
+      ),
       el('div', { class: 'menu-row' },
         el('label', { class: 'opt' }, repeating ? 'Começa em' : 'Dia',
           el('input', {
