@@ -244,10 +244,15 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline
 .add-sub { padding-top: 2px; }
 .add-sub .plus {
   width: 15px;
+  height: 22px;
   text-align: center;
   color: var(--muted);
   flex: none;
+  border-radius: 3px;
+  font-size: 15px;
+  line-height: 22px;
 }
+.add-sub .plus:hover { color: var(--fg); background: var(--hover); }
 .add-sub .text { font-size: 14px; color: var(--fg); }
 .add-sub .text::placeholder { color: var(--muted); }
 

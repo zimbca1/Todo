@@ -501,19 +501,22 @@ function taskEl(item) {
       ),
     )),
     !item.subsOnly && el('li', { class: 'add-sub' },
-      el('div', { class: 'row' },
-        el('span', { class: 'plus' }, '+'),
+      // formulário: o "Enter" do teclado do celular envia de forma confiável
+      el('form', {
+        class: 'row', autocomplete: 'off',
+        onsubmit: e => {
+          e.preventDefault();
+          const input = e.currentTarget.querySelector('input');
+          const v = input.value.trim();
+          if (!v) { input.focus(); return; }
+          input.value = '';
+          addSub(t, date, v);
+        },
+      },
+        el('button', { type: 'submit', class: 'plus', 'aria-label': 'Adicionar subtarefa', title: 'Adicionar subtarefa' }, '+'),
         el('input', {
           class: 'text', type: 'text', placeholder: 'subtarefa', 'data-add': id, 'data-k': 'add' + id,
-          'aria-label': 'Adicionar subtarefa',
-          onkeydown: e => {
-            if (e.key !== 'Enter') return;
-            e.preventDefault();
-            const v = e.target.value.trim();
-            if (!v) return;
-            e.target.value = '';
-            addSub(t, date, v);
-          },
+          enterkeyhint: 'enter', 'aria-label': 'Nova subtarefa',
         }),
       ),
     ),
