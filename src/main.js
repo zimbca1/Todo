@@ -261,6 +261,7 @@ function taskEl(item) {
     item.carried && el('span', {}, (item.subsOnly ? 'subtarefas pendentes de ' : 'de ') +
       fmtShort.format(fromKey(date)).replace('.', '')),
     late && el('span', { class: 'late' }, 'atrasada'),
+    t.carry && !item.carried && el('span', { title: 'Se atrasar, passa para o dia seguinte' }, '→ passa p/ dia seguinte'),
   ].filter(Boolean);
 
   const head = el('div', { class: 'row' },
