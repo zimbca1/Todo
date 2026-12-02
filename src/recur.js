@@ -54,33 +54,56 @@ export function prevOccurrence(t, key) {
 
 export const isDone = (t, date) => !!(t.done && t.done[date]);
 
-// Uma ocorrência atrasada que deve "passar para o dia seguinte" e aparecer hoje.
-function carriedDate(t, today) {
+// Subtarefas ainda abertas numa ocorrência.
+export function pendingSubs(t, date) {
+  const m = (t.subDone && t.subDone[date]) || {};
+  return t.subtasks.filter(s => !m[s.id]);
+}
+
+// Um item está feito quando a tarefa está concluída; se só as subtarefas
+// foram passadas para hoje (subsOnly), quando elas estiverem todas feitas.
+export function itemDone(item) {
+  if (item.subsOnly) return pendingSubs(item.task, item.date).length === 0;
+  return isDone(item.task, item.date);
+}
+
+// Ocorrência atrasada que deve "passar para o dia seguinte" e aparecer hoje.
+// Retorna { date, subsOnly } ou null.
+//  - tarefa não concluída: vai inteira, com todas as subtarefas
+//  - tarefa concluída com subtarefas abertas: vão só as subtarefas abertas
+function carried(t, today) {
   if (!t.carry) return null;
   if (occursOn(t, today)) return null; // hoje já tem a própria ocorrência
   const prev = prevOccurrence(t, today);
-  if (!prev || isDone(t, prev) || (t.skip && t.skip[prev])) return null;
-  return prev;
+  if (!prev || (t.skip && t.skip[prev])) return null;
+  if (!isDone(t, prev)) return { date: prev, subsOnly: false };
+  if (pendingSubs(t, prev).length) return { date: prev, subsOnly: true };
+  return null;
 }
 
-// Lista de itens { task, date, carried } que aparecem no dia `key`.
+// Lista de itens { task, date, carried, subsOnly } que aparecem no dia `key`.
 export function itemsFor(tasks, key, today = todayKey()) {
   const out = [];
   for (const t of tasks) {
     if (occursOn(t, key)) {
-      // atrasada com "passar para o próximo dia": sai do dia original e vai para hoje
-      if (key < today && !isDone(t, key) && carriedDate(t, today) === key) continue;
-      out.push({ task: t, date: key, carried: false });
+      // atrasada com "passar para o próximo dia": a tarefa sai do dia original e vai para hoje
+      if (key < today) {
+        const c = carried(t, today);
+        if (c && c.date === key && !c.subsOnly) continue;
+      }
+      out.push({ task: t, date: key, carried: false, subsOnly: false });
     } else if (key === today) {
-      const c = carriedDate(t, today);
-      if (c) out.push({ task: t, date: c, carried: true });
+      const c = carried(t, today);
+      if (c) out.push({ task: t, date: c.date, carried: true, subsOnly: c.subsOnly });
     }
   }
   return out;
 }
 
 // Atrasada: dia já passou, ou é hoje e o horário já passou.
+// O que foi passado para hoje não conta como atrasado.
 export function isOverdue(item, now = new Date()) {
+  if (item.carried) return false;
   if (isDone(item.task, item.date)) return false;
   const today = toKey(now);
   if (item.date < today) return true;

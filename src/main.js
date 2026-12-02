@@ -1,6 +1,6 @@
 import { createStore, cleanUser, validUser } from './store.js';
 import {
-  toKey, fromKey, todayKey, itemsFor, isDone, isOverdue, REPEAT_LABEL,
+  toKey, fromKey, todayKey, itemsFor, isDone, itemDone, pendingSubs, isOverdue, REPEAT_LABEL,
 } from './recur.js';
 import * as notify from './notify.js';
 
@@ -175,7 +175,7 @@ function renderCalendar() {
     const d = new Date(viewYear, viewMonth, 1 - first.getDay() + i);
     const key = toKey(d);
     const items = itemsFor(tasks, key, today);
-    const open = items.filter(it => !isDone(it.task, it.date)).length;
+    const open = items.filter(it => !itemDone(it)).length;
     const late = items.some(it => isOverdue(it));
 
     const cls = ['cell'];
@@ -203,15 +203,41 @@ function renderCalendar() {
   }
 }
 
+// Subtarefas passadas para hoje: guarda quais apareceram, para que continuem
+// na tela (riscadas) depois de marcadas, em vez de sumirem na hora.
+let kept = { day: null, map: new Map() };
+
+function withKept(items) {
+  if (kept.day !== selected) kept = { day: selected, map: new Map() };
+  for (const it of items) {
+    if (!it.subsOnly) continue;
+    const k = it.task.id + '|' + it.date;
+    const set = kept.map.get(k) || new Set();
+    pendingSubs(it.task, it.date).forEach(s => set.add(s.id));
+    kept.map.set(k, set);
+  }
+  for (const [k, set] of kept.map) {
+    const [id, date] = k.split('|');
+    if (items.some(it => it.task.id === id && it.date === date)) continue;
+    const t = tasks.find(x => x.id === id);
+    if (t && isDone(t, date)) items.push({ task: t, date, carried: true, subsOnly: true });
+    else kept.map.delete(k);
+  }
+  for (const it of items) {
+    if (it.subsOnly) it.showSubs = kept.map.get(it.task.id + '|' + it.date);
+  }
+  return items;
+}
+
 function renderDay() {
   $('day-label').textContent = fmtDay.format(fromKey(selected));
 
-  const items = itemsFor(tasks, selected).sort((a, b) =>
-    (isDone(a.task, a.date) - isDone(b.task, b.date)) ||
+  const items = withKept(itemsFor(tasks, selected)).sort((a, b) =>
+    (itemDone(a) - itemDone(b)) ||
     ((a.task.time || '99') < (b.task.time || '99') ? -1 : (a.task.time || '99') > (b.task.time || '99') ? 1 : 0) ||
     (a.task.created - b.task.created));
 
-  const done = items.filter(it => isDone(it.task, it.date)).length;
+  const done = items.filter(itemDone).length;
   $('day-count').textContent = items.length ? `${done} de ${items.length} feitas` : '';
   $('empty').hidden = items.length > 0;
   $('tasks').replaceChildren(...items.map(taskEl));
@@ -221,8 +247,10 @@ function taskEl(item) {
   const { task: t, date } = item;
   const done = isDone(t, date);
   const subDone = t.subDone[date] || {};
-  const total = t.subtasks.length;
-  const nDone = t.subtasks.filter(s => subDone[s.id]).length;
+  // só as subtarefas pendentes vieram para hoje (a tarefa já tinha sido concluída)
+  const subList = item.subsOnly ? t.subtasks.filter(s => item.showSubs && item.showSubs.has(s.id)) : t.subtasks;
+  const total = subList.length;
+  const nDone = subList.filter(s => subDone[s.id]).length;
   const late = isOverdue(item);
   const id = `${t.id}|${date}`;
   const menuOpen = openMenu === id;
@@ -230,7 +258,8 @@ function taskEl(item) {
   const meta = [
     t.time && el('span', {}, t.time),
     t.repeat.type !== 'none' && el('span', {}, '↻ ' + repeatText(t)),
-    item.carried && el('span', {}, 'de ' + fmtShort.format(fromKey(date)).replace('.', '')),
+    item.carried && el('span', {}, (item.subsOnly ? 'subtarefas pendentes de ' : 'de ') +
+      fmtShort.format(fromKey(date)).replace('.', '')),
     late && el('span', { class: 'late' }, 'atrasada'),
   ].filter(Boolean);
 
@@ -256,7 +285,7 @@ function taskEl(item) {
   );
 
   const subs = el('ul', { class: 'subs' },
-    t.subtasks.map(s => el('li', { class: 'sub' + (subDone[s.id] ? ' done' : '') },
+    subList.map(s => el('li', { class: 'sub' + (subDone[s.id] ? ' done' : '') },
       el('div', { class: 'row' },
         el('input', {
           type: 'checkbox', checked: !!subDone[s.id], 'aria-label': 'Concluir subtarefa',
@@ -273,7 +302,7 @@ function taskEl(item) {
         el('button', { class: 'del', 'aria-label': 'Remover subtarefa', title: 'Remover', onclick: () => removeSub(t, s) }, '×'),
       ),
     )),
-    el('li', { class: 'add-sub' },
+    !item.subsOnly && el('li', { class: 'add-sub' },
       el('div', { class: 'row' },
         el('span', { class: 'plus' }, '+'),
         el('input', {
@@ -326,7 +355,7 @@ function taskEl(item) {
     );
   }
 
-  return el('li', { class: 'task' + (done ? ' done' : '') + (late ? ' is-late' : '') },
+  return el('li', { class: 'task' + (done ? ' done' : '') + (item.subsOnly ? ' subs-only' : '') + (late ? ' is-late' : '') },
     head,
     meta.length ? el('div', { class: 'meta' }, meta) : null,
     subs, menu);

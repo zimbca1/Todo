@@ -6,7 +6,7 @@ App leve de tarefas com calendário, subtarefas, repetição, lembretes e sincro
 - **Subtarefas** marcáveis, cada uma com o próprio check. Concluir a tarefa não altera as subtarefas.
 - **Horário**: o celular avisa 15 minutos antes e na hora, mesmo com o app fechado. No navegador o aviso só aparece com a página aberta.
 - **Repetir**: todo dia, toda semana (escolhendo os dias) ou todo mês. Cada dia tem os próprios checks.
-- **Atrasadas**: por padrão ficam em destaque no próprio dia. Com "Se atrasar, passar para o dia seguinte" marcado, a tarefa sai do dia original e aparece hoje, até você concluir.
+- **Atrasadas**: por padrão ficam em destaque no próprio dia. Com "Se atrasar, passar para o dia seguinte" marcado: se a tarefa não foi concluída, ela vai para hoje com todas as subtarefas; se foi concluída mas ainda tem subtarefas abertas, vão só as subtarefas pendentes. O que vem para hoje não fica em vermelho, só mostra de que dia veio.
 - **Login**: usuário e senha sem regras (até senha de 1 caractere). Fica salvo no aparelho: não precisa entrar de novo.
 - Em `···` dá para mudar horário e repetição, mover de dia ou excluir (em tarefas repetidas: só aquele dia ou todas).
 
