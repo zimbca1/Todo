@@ -501,8 +501,13 @@ kbd {
 @media (hover: none), (max-width: 760px) { .shortcuts { display: none; } }
 
 /* ---------- reordenar ---------- */
+.row { position: relative; }
+/* ícone de arrastar: fica à esquerda do check, fora do alinhamento do texto */
 .grip {
-  flex: none;
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 10px;
   height: 16px;
   color: var(--muted);
@@ -511,12 +516,21 @@ kbd {
   background-position: 0 1px;
   cursor: grab;
   touch-action: none;
-  opacity: 0;
+  opacity: .3;
 }
-.row:hover > .grip { opacity: .7; }
+.row:hover > .grip { opacity: .8; }
 .grip:active { cursor: grabbing; }
 @media (hover: none), (max-width: 760px) {
-  .grip { opacity: .5; width: 14px; padding: 10px 8px; margin: -10px -8px; box-sizing: content-box; background-origin: content-box; background-clip: content-box; }
+  /* área de toque maior, sem mudar o desenho */
+  .grip {
+    left: -14px;
+    opacity: .5;
+    padding: 10px 6px;
+    margin-left: -6px;
+    box-sizing: content-box;
+    background-origin: content-box;
+    background-clip: content-box;
+  }
 }
 .dragging { opacity: .55; background: var(--hover); }
 .sub.dragging { border-radius: 3px; }

@@ -459,6 +459,7 @@ function taskEl(item) {
   ].filter(Boolean);
 
   const head = el('div', { class: 'row' },
+    el('span', { class: 'grip', title: 'Arraste para reordenar', 'aria-hidden': 'true' }),
     el('input', {
       type: 'checkbox', checked: done, 'aria-label': 'Concluir tarefa',
       onchange: e => setDone(t, date, e.target.checked),
@@ -473,7 +474,6 @@ function taskEl(item) {
       onkeydown: e => { if (e.key === 'Enter') e.target.blur(); },
     }),
     total ? el('span', { class: 'progress' }, `${nDone}/${total}`) : null,
-    el('span', { class: 'grip', title: 'Arraste para reordenar', 'aria-hidden': 'true' }),
     el('button', {
       class: 'small-btn' + (menuOpen ? ' on' : ''), 'aria-label': 'Opções', title: 'Opções',
       'aria-expanded': String(menuOpen),
@@ -484,6 +484,7 @@ function taskEl(item) {
   const subs = el('ul', { class: 'subs' },
     subList.map(s => el('li', { class: 'sub' + (subDone[s.id] ? ' done' : ''), 'data-id': s.id },
       el('div', { class: 'row' },
+        !item.subsOnly && subList.length > 1 ? el('span', { class: 'grip', title: 'Arraste para reordenar', 'aria-hidden': 'true' }) : null,
         el('input', {
           type: 'checkbox', checked: !!subDone[s.id], 'aria-label': 'Concluir subtarefa',
           onchange: () => toggleSub(t, date, s),
@@ -496,7 +497,6 @@ function taskEl(item) {
           },
           onkeydown: e => { if (e.key === 'Enter') e.target.blur(); },
         }),
-        !item.subsOnly && subList.length > 1 ? el('span', { class: 'grip', title: 'Arraste para reordenar', 'aria-hidden': 'true' }) : null,
         el('button', { class: 'del', 'aria-label': 'Remover subtarefa', title: 'Remover', onclick: () => removeSub(t, s) }, '×'),
       ),
     )),
